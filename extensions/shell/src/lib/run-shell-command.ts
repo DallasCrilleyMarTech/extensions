@@ -158,10 +158,14 @@ export async function runShellCommand(options: RunShellCommandOptions): Promise<
     const targetAppend = appendBounded(targetBuffer, chunk, maxOutputBytes);
     if (target === "stdout") {
       stdout = targetAppend.next;
-      options.onStdoutChunk?.(chunk);
+      if (targetAppend.appendedChunk) {
+        options.onStdoutChunk?.(targetAppend.appendedChunk);
+      }
     } else {
       stderr = targetAppend.next;
-      options.onStderrChunk?.(chunk);
+      if (targetAppend.appendedChunk) {
+        options.onStderrChunk?.(targetAppend.appendedChunk);
+      }
     }
 
     const combinedAppend = appendBounded(combinedOutput, chunk, maxOutputBytes);

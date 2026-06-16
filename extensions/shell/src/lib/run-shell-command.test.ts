@@ -105,6 +105,28 @@ describe("runShellCommand", () => {
     expect(stderrChunks).toEqual(["boom\n"]);
   });
 
+  it("streams only the bounded portion through chunk callbacks", async () => {
+    const fakeChild = createChild();
+    spawnMock.mockReturnValue(fakeChild.child);
+
+    const stdoutChunks: string[] = [];
+    const resultPromise = runShellCommand({
+      command: "demo",
+      maxOutputBytes: 3,
+      onStdoutChunk: (chunk) => stdoutChunks.push(chunk),
+    });
+
+    await flushMicrotasks();
+    fakeChild.stdout.write("hello");
+    fakeChild.emitClose(0);
+
+    await expect(resultPromise).resolves.toMatchObject({
+      stdout: "hel",
+      truncated: true,
+    });
+    expect(stdoutChunks).toEqual(["hel"]);
+  });
+
   it("marks output truncated without hanging the process", async () => {
     const fakeChild = createChild();
     spawnMock.mockReturnValue(fakeChild.child);
