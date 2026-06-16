@@ -11,7 +11,8 @@
     "mohamedk1",
     "anirudh_gupta",
     "pernielsentikaer",
-    "sataros"
+    "sataros",
+    "dallascrilley"
   ],
   "categories": [
     "Developer Tools"
@@ -194,20 +195,22 @@
     "shell-history": "^2.0.0"
   },
   "devDependencies": {
-    "@types/node": "~16.10.0",
+    "@types/node": "^22.15.32",
     "@types/react": "^18.2.46",
     "@typescript-eslint/eslint-plugin": "^5.0.0",
     "@typescript-eslint/parser": "^5.0.0",
     "eslint": "^7.32.0",
     "eslint-config-prettier": "^8.3.0",
     "prettier": "^2.5.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
   },
   "scripts": {
     "build": "ray build -e dist -o dist",
     "dev": "ray develop",
     "fix-lint": "ray lint --fix",
-    "lint": "ray lint"
+    "lint": "ray lint",
+    "test": "vitest run"
   },
   "platforms": [
     "macOS",

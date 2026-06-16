@@ -1,8 +1,6 @@
 import { AI } from "@raycast/api";
 
-import { exec } from "child_process";
-import { promisify } from "util";
-import { getCachedEnv } from "..";
+import { runShellCommand } from "../lib/run-shell-command";
 
 type Input = {
   /**
@@ -11,11 +9,34 @@ type Input = {
   command: string;
 };
 
-const execAsync = promisify(exec);
-
+const TIMEOUT_MS = 30000;
+const MAX_OUTPUT_BYTES = 65536;
 export default async function (input: Input) {
-  const execEnv = await getCachedEnv();
-  return execAsync(input.command, execEnv);
+  const result = await runShellCommand({
+    command: input.command,
+    timeoutMs: TIMEOUT_MS,
+    maxOutputBytes: MAX_OUTPUT_BYTES,
+  });
+
+  if (result.exitCode === null && result.terminationSignal === null && !result.timedOut) {
+    throw new Error(result.stderr || result.stdout || result.combinedOutput || "Failed to start shell command");
+  }
+
+  let stderr = result.stderr;
+  if (result.timedOut) {
+    stderr = `${stderr}\n[command timed out after 30000ms]`.trim();
+  }
+  if (result.truncated) {
+    stderr = `${stderr}\n[output truncated at 65536 bytes]`.trim();
+  }
+  if (result.exitCode !== null && result.exitCode !== 0 && !result.stderr.length) {
+    stderr = `${stderr}\n[process exited with code ${result.exitCode}]`.trim();
+  }
+
+  return {
+    stdout: result.stdout,
+    stderr,
+  };
 }
 
 export const confirmation = async (input: Input) => {

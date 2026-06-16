@@ -1,5 +1,9 @@
 # shell Changelog
 
+## [Improve execution reliability and terminal fallback] - 2026-06-16
+
+Move inline execution and AI tool execution onto one shared streaming runner, add bounded AI-tool timeouts/output, rank and deduplicate command search results, and make external terminal launches fall back to the next available supported terminal.
+
 ## [Fix edit executed command] - 2026-02-16
 
 Fix edit command that was not in recent section, but on shell history.
